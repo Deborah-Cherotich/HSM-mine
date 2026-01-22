@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPulse | Enterprise Hospital Management</title>
+    <!-- Phosphor Icons (Professional Icon Library) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts: Inter for clean, professional typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary: #2563eb;       /* Royal Blue */
+            --primary-dark: #1e40af;
+            --primary-light: #dbeafe;
+            --accent: #0ea5e9;        /* Sky Blue */
+            --bg-body: #f8fafc;       /* Very Light Grey */
+            --bg-sidebar: #0f172a;    /* Dark Navy Slate */
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --border: #e2e8f0;
+            
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            
+            --radius: 12px;
+            --nav-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SCROLLBAR STYLING --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: var(--nav-width);
+            background-color: var(--bg-sidebar);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+        }
+
+        .brand {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            gap: 12px;
+        }
+        
+        .brand i { color: var(--accent); font-size: 1.5rem; }
+
+        nav {
+            flex: 1;
+            padding: 20px 10px;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-left: 14px;
+            margin-top: 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover { background-color: rgba(255,255,255,0.05); color: white; }
+        
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-item i { font-size: 1.25rem; margin-right: 12px; }
+
+        .user-mini-profile {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            height: 70px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .search-bar {
+            background: var(--bg-body);
+            padding: 8px 16px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            width: 300px;
+            border: 1px solid var(--border);
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            margin-left: 10px;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+        }
+        .icon-btn .badge {
+            position: absolute;
+            top: -2px; right: -2px;
+            width: 8px; height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        /* --- DASHBOARD WIDGETS --- */
+        .section-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 24px; }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .stat-card { display: flex; align-items: center; justify-content: space-between; }
+        .stat-value { font-size: 1.8rem; font-weight: 700; margin-top: 5px; color: var(--text-main); }
+        .stat-label { font-size: 0.875rem; color: var(--text-muted); font-weight: 500; }
+        .stat-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* --- TABLES --- */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 16px 24px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #f8fafc; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .bg-green { background: #dcfce7; color: #15803d; }
+        .bg-red { background: #fee2e2; color: #b91c1c; }
+        .bg-blue { background: #dbeafe; color: #1e40af; }
+        .bg-yellow { background: #fef3c7; color: #b45309; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg-body); }
+        .btn-icon { padding: 8px; border-radius: 6px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); }
+        .btn-icon:hover { color: var(--primary); background: var(--primary-light); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.open { display: flex; opacity: 1; }
+
+        .modal {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.open .modal { transform: translateY(0); }
+
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 1.25rem; font-weight: 600; }
+        .modal-body { padding: 24px; }
+        .modal-footer { padding: 20px 24px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; border-radius: 0 0 var(--radius) var(--radius); }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 500; color: var(--text-main); }
+        .form-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; outline: none; transition: border 0.2s; }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        /* --- UTILITY & ANIMATION --- */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-sidebar);
+            z-index: 200;
+            display: flex; justify-content: center; align-items: center;
+            color: white;
+        }
+        .login-box {
+            background: white; color: var(--text-main);
+            padding: 40px; border-radius: var(--radius);
+            width: 400px; text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN OVERLAY (Simulated Security) -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div style="font-size: 3rem; color: var(--primary); margin-bottom: 10px;"><i class="ph ph-hospital"></i></div>
+            <h2 style="margin-bottom: 5px;">MediPulse</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">Hospital Management System</p>
+            <form id="login-form">
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" value="admin" disabled style="background:#f1f5f9;">
+                </div>
+                <div class="form-group" style="text-align: left;">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-pass" class="form-input" placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Access System</button>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 15px;">(Enter any password to login)</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside>
+        <div class="brand">
+            <i class="ph ph-first-aid"></i> MediPulse
+        </div>
+
+        <nav>
+            <div class="nav-label">Main Menu</div>
+            <div class="nav-item active" onclick="showSection('dashboard')">
+                <i class="ph ph-squares-four"></i> Dashboard
+            </div>
+            <div class="nav-item" onclick="showSection('patients')">
+                <i class="ph ph-users"></i> Patients
+            </div>
+            <div class="nav-item" onclick="showSection('doctors')">
+                <i class="ph ph-stethoscope"></i> Doctors & Staff
+            </div>
+            
+            <div class="nav-label">Operations</div>
+            <div class="nav-item" onclick="showSection('appointments')">
+                <i class="ph ph-calendar-check"></i> Appointments
+            </div>
+            <div class="nav-item" onclick="showSection('billing')">
+                <i class="ph ph-receipt"></i> Billing & Invoices
+            </div>
+            <div class="nav-item" onclick="showSection('pharmacy')">
+                <i class="ph ph-pill"></i> Pharmacy
+            </div>
+        </nav>
+
+        <div class="user-mini-profile">
+            <div class="user-avatar">A</div>
+            <div>
+                <div style="font-weight: 600; font-size: 0.9rem;">Admin User</div>
+                <div style="font-size: 0.75rem; color: var(--text-light);">Super Admin</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT -->
+    <main>
+        <!-- Top Header -->
+        <header>
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass" style="color: var(--text-muted);"></i>
+                <input type="text" placeholder="Search patient, doctor, or ID...">
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn">
+                    <i class="ph ph-bell"></i>
+                    <span class="badge"></span>
+                </button>
+                <button class="icon-btn">
+                    <i class="ph ph-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <div class="content-area" id="main-content">
+            
+            <!-- 1. DASHBOARD SECTION -->
+            <section id="dashboard" class="fade-in">
+                <div class="section-title">Dashboard Overview</div>
+                
+                <div class="grid-cards">
+                    <div class="card stat-card">
+                        <div>
+                            <div class="stat-label">Total Patients</div>
+                            <div class="stat-value" id="dash-patients">0</div>
+                        </div>
+                        <div class="stat-icon bg-blue"><i class="ph ph-users" style="color: var(--primary);"></i></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div>
+                            <div class="stat-label">Active Doctors</div>
+                            <div class="stat-value" id="dash-doctors">0</div>
+                        </div>
+                        <div class="stat-icon bg-green"><i class="ph ph-stethoscope" style="color: var(--success);"></i></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div>
+                            <div class="stat-label">Appointments Today</div>
+                            <div class="stat-value" id="dash-appointments">0</div>
+                        </div>
+                        <div class="stat-icon bg-yellow"><i class="ph ph-calendar" style="color: var(--warning);"></i></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div>
+                            <div class="stat-label">Revenue (Month)</div>
+                            <div class="stat-value" id="dash-revenue">$0</div>
+                        </div>
+                        <div class="stat-icon" style="background: #f1f5f9; color: var(--text-muted);"><i class="ph ph-currency-dollar"></i></div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 style="font-size: 1.1rem;">Recent Patients Admitted</h3>
+                        <button class="btn btn-outline" onclick="showSection('patients')">View All</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Condition</th>
+                                <th>Admitted Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-patient-table">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 2. PATIENTS SECTION -->
+            <section id="patients" class="hidden fade-in">
+                <div class="table-header" style="background: transparent; padding-left: 0;">
+                    <div class="section-title" style="margin: 0;">Patient Management</div>
+                    <button class="btn btn-primary" onclick="openModal('patientModal')">
+                        <i class="ph ph-plus"></i> Register Patient
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age/Gender</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-patients-table">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 3. DOCTORS SECTION -->
+            <section id="doctors" class="hidden fade-in">
+                <div class="table-header" style="background: transparent; padding-left: 0;">
+                    <div class="section-title" style="margin: 0;">Medical Staff Directory</div>
+                    <button class="btn btn-primary" onclick="openModal('doctorModal')">
+                        <i class="ph ph-plus"></i> Add Doctor
+                    </button>
+                </div>
+                <div class="grid-cards" id="doctors-grid">
+                    <!-- Cards populated by JS -->
+                </div>
+            </section>
+
+            <!-- 4. APPOINTMENTS SECTION -->
+            <section id="appointments" class="hidden fade-in">
+                <div class="table-header" style="background: transparent; padding-left: 0;">
+                    <div class="section-title" style="margin: 0;">Appointment Schedule</div>
+                    <button class="btn btn-primary" onclick="openModal('appointmentModal')">
+                        <i class="ph ph-calendar-plus"></i> New Appointment
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Apt ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date & Time</th>
+                                <th>Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointments-table">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+             <!-- 5. BILLING SECTION -->
+             <section id="billing" class="hidden fade-in">
+                <div class="table-header" style="background: transparent; padding-left: 0;">
+                    <div class="section-title" style="margin: 0;">Billing & Invoices</div>
+                    <button class="btn btn-primary" onclick="createInvoice()">
+                        <i class="ph ph-receipt"></i> Create Invoice
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Patient</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billing-table">
+                            <!-- JS Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODALS -->
+
+    <!-- Add Patient Modal -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Register New Patient</div>
+                <button class="btn-icon" onclick="closeModal('patientModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="patientForm">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-input" required placeholder="e.g. John Doe">
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-input" required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-input">
+                                <option>Male</option>
+                                <option>Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Diagnosis/Condition</label>
+                        <input type="text" name="condition" class="form-input" required placeholder="e.g. Flu, Fracture...">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('patientModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePatient()">Save Patient</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div class="modal-overlay" id="doctorModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Add New Doctor</div>
+                <button class="btn-icon" onclick="closeModal('doctorModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="doctorForm">
+                    <div class="form-group">
+                        <label class="form-label">Doctor Name</label>
+                        <input type="text" name="name" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Specialty</label>
+                        <select name="specialty" class="form-input">
+                            <option>Cardiology</option>
+                            <option>Neurology</option>
+                            <option>Pediatrics</option>
+                            <option>Orthopedics</option>
+                            <option>General</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('doctorModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveDoctor()">Add Doctor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal-overlay" id="appointmentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Book Appointment</div>
+                <button class="btn-icon" onclick="closeModal('appointmentModal')"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="aptForm">
+                    <div class="form-group">
+                        <label class="form-label">Select Patient</label>
+                        <select id="aptPatientSelect" class="form-input" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Doctor</label>
+                        <select id="aptDoctorSelect" class="form-input" required></select>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="aptDate" class="form-input" required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label class="form-label">Time</label>
+                            <input type="time" id="aptTime" class="form-input" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('appointmentModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAppointment()">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" style="position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: white; padding: 12px 24px; border-radius: 8px; transform: translateY(100px); transition: transform 0.3s; box-shadow: var(--shadow-lg); z-index: 150; display: flex; align-items: center; gap: 10px;">
+        <i class="ph ph-check-circle" style="color: var(--success); font-size: 1.2rem;"></i>
+        <span id="toast-msg">Operation Successful</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA STORE (Simulated Database using LocalStorage) ---
+        const db = {
+            patients: JSON.parse(localStorage.getItem('hm_patients')) || [],
+            doctors: JSON.parse(localStorage.getItem('hm_doctors')) || [
+                { id: 'D001', name: 'Dr. Emily Stone', specialty: 'Cardiology' },
+                { id: 'D002', name: 'Dr. Alan Grant', specialty: 'Paleontology' }
+            ],
+            appointments: JSON.parse(localStorage.getItem('hm_apt')) || [],
+            invoices: JSON.parse(localStorage.getItem('hm_inv')) || []
+        };
+
+        // --- LOGIN SIMULATION ---
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('login-pass').value;
+            if(pass) {
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                }, 500);
+                showToast('Welcome back, Admin');
+            }
+        });
+
+        // --- NAVIGATION LOGIC ---
+        function showSection(sectionId) {
+            // Update Sidebar
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active'); // Assumes onclick passes event context, simplified here
+            
+            // Find specific nav item logic manually to fix context issues
+            const navItems = document.querySelectorAll('.nav-item');
+            if(sectionId === 'dashboard') navItems[0].classList.add('active');
+            if(sectionId === 'patients') navItems[1].classList.add('active');
+            if(sectionId === 'doctors') navItems[2].classList.add('active');
+            if(sectionId === 'appointments') navItems[3].classList.add('active');
+            if(sectionId === 'billing') navItems[4].classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
+            
+            // Show target
+            document.getElementById(sectionId).classList.remove('hidden');
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderAll() {
+            renderDashboard();
+            renderPatients();
+            renderDoctors();
+            renderAppointments();
+            renderBilling();
+        }
+
+        function renderDashboard() {
+            document.getElementById('dash-patients').innerText = db.patients.length;
+            document.getElementById('dash-doctors').innerText = db.doctors.length;
+            document.getElementById('dash-appointments').innerText = db.appointments.length;
+            
+            const totalRev = db.invoices.reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
+            document.getElementById('dash-revenue').innerText = '$' + totalRev.toLocaleString();
+
+            const tbody = document.getElementById('dash-patient-table');
+            tbody.innerHTML = '';
+            // Show last 5 patients
+            db.patients.slice(-5).reverse().forEach(p => {
+                const row = `<tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.condition}</td>
+                    <td>${new Date().toISOString().split('T')[0]}</td>
+                    <td><span class="status-badge bg-blue">Admitted</span></td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function renderPatients() {
+            const tbody = document.getElementById('all-patients-table');
+            tbody.innerHTML = '';
+            db.patients.forEach(p => {
+                tbody.innerHTML += `
+                <tr>
+                    <td>${p.id}</td>
+                    <td><b>${p.name}</b></td>
+                    <td>${p.age} / ${p.gender}</td>
+                    <td>N/A</td>
+                    <td><span class="status-badge bg-green">Stable</span></td>
+                    <td><button class="btn-icon" onclick="deletePatient('${p.id}')"><i class="ph ph-trash"></i></button></td>
+                </tr>`;
+            });
+        }
+
+        function renderDoctors() {
+            const container = document.getElementById('doctors-grid');
+            container.innerHTML = '';
+            db.doctors.forEach(d => {
+                container.innerHTML += `
+                <div class="card">
+                    <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                        <div class="user-avatar" style="background:#e2e8f0; color:#64748b;">${d.name.charAt(0)}</div>
+                        <div>
+                            <div style="font-weight:600;">${d.name}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);">${d.specialty}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn btn-outline" style="width:100%; justify-content:center;">View</button>
+                        <button class="btn-icon bg-red" onclick="deleteDoctor('${d.id}')" style="background:#fee2e2; color:#ef4444;"><i class="ph ph-trash"></i></button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function renderAppointments() {
+            const tbody = document.getElementById('appointments-table');
+            tbody.innerHTML = '';
+            db.appointments.forEach(a => {
+                const p = db.patients.find(p => p.id == a.patientId) || {name: 'Unknown'};
+                const d = db.doctors.find(d => d.id == a.doctorId) || {name: 'Unknown'};
+                
+                tbody.innerHTML += `
+                <tr>
+                    <td>#${a.id}</td>
+                    <td>${p.name}</td>
+                    <td>${d.name}</td>
+                    <td>${a.date} <br><span style="font-size:0.8rem;color:var(--text-muted)">${a.time}</span></td>
+                    <td>Checkup</td>
+                    <td><button class="btn-icon" onclick="deleteApt('${a.id}')"><i class="ph ph-trash"></i></button></td>
+                </tr>`;
+            });
+        }
+
+        function renderBilling() {
+            const tbody = document.getElementById('billing-table');
+            tbody.innerHTML = '';
+            db.invoices.forEach(inv => {
+                tbody.innerHTML += `
+                <tr>
+                    <td>${inv.id}</td>
+                    <td>${inv.patientName}</td>
+                    <td>$${inv.amount}</td>
+                    <td>${new Date().toISOString().split('T')[0]}</td>
+                    <td><span class="status-badge bg-green">Paid</span></td>
+                </tr>`;
+            });
+        }
+
+        // --- DATA OPERATIONS ---
+
+        function generateId(prefix) {
+            return prefix + Math.floor(Math.random() * 10000);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                t.style.transform = 'translateY(100px)';
+            }, 3000);
+        }
+
+        // Modals
+        window.openModal = (id) => {
+            document.getElementById(id).classList.add('open');
+            // Populate Selects if needed
+            if(id === 'appointmentModal') updateSelects();
+        }
+        window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+        function updateSelects() {
+            const pSelect = document.getElementById('aptPatientSelect');
+            const dSelect = document.getElementById('aptDoctorSelect');
+            pSelect.innerHTML = '<option value="">Select Patient</option>';
+            dSelect.innerHTML = '<option value="">Select Doctor</option>';
+
+            db.patients.forEach(p => pSelect.innerHTML += `<option value="${p.id}">${p.name} (${p.id})</option>`);
+            db.doctors.forEach(d => dSelect.innerHTML += `<option value="${d.id}">${d.name} (${d.specialty})</option>`);
+        }
+
+        // CRUD Actions
+        window.savePatient = () => {
+            const form = document.getElementById('patientForm');
+            const name = form.name.value;
+            const age = form.age.value;
+            const gender = form.gender.value;
+            const condition = form.condition.value;
+
+            if(name && age && condition) {
+                db.patients.push({
+                    id: generateId('P'),
+                    name, age, gender, condition
+                });
+                localStorage.setItem('hm_patients', JSON.stringify(db.patients));
+                closeModal('patientModal');
+                renderAll();
+                showToast('Patient Registered Successfully');
+                form.reset();
+            }
+        };
+
+        window.saveDoctor = () => {
+            const form = document.getElementById('doctorForm');
+            if(form.name.value) {
+                db.doctors.push({
+                    id: generateId('D'),
+                    name: form.name.value,
+                    specialty: form.specialty.value
+                });
+                localStorage.setItem('hm_doctors', JSON.stringify(db.doctors));
+                closeModal('doctorModal');
+                renderAll();
+                showToast('Doctor Added Successfully');
+                form.reset();
+            }
+        };
+
+        window.saveAppointment = () => {
+            const pId = document.getElementById('aptPatientSelect').value;
+            const dId = document.getElementById('aptDoctorSelect').value;
+            const date = document.getElementById('aptDate').value;
+            const time = document.getElementById('aptTime').value;
+
+            if(pId && dId && date && time) {
+                db.appointments.push({
+                    id: generateId('APT'),
+                    patientId: pId,
+                    doctorId: dId,
+                    date, time
+                });
+                localStorage.setItem('hm_apt', JSON.stringify(db.appointments));
+                closeModal('appointmentModal');
+                renderAll();
+                showToast('Appointment Booked');
+            }
+        };
+
+        window.createInvoice = () => {
+            // Mock invoice creation for last patient
+            if(db.patients.length > 0) {
+                const lastP = db.patients[db.patients.length - 1];
+                db.invoices.push({
+                    id: generateId('INV'),
+                    patientName: lastP.name,
+                    amount: 150.00 // Standard Consultation Fee
+                });
+                localStorage.setItem('hm_inv', JSON.stringify(db.invoices));
+                renderAll();
+                showToast('Invoice Generated');
+            } else {
+                showToast('No patients to invoice');
+            }
+        };
+
+        window.deletePatient = (id) => {
+            if(confirm('Delete this patient record?')) {
+                db.patients = db.patients.filter(p => p.id !== id);
+                localStorage.setItem('hm_patients', JSON.stringify(db.patients));
+                renderAll();
+            }
+        };
+        
+        window.deleteDoctor = (id) => {
+            if(confirm('Remove Doctor?')) {
+                db.doctors = db.doctors.filter(d => d.id !== id);
+                localStorage.setItem('hm_doctors', JSON.stringify(db.doctors));
+                renderAll();
+            }
+        };
+
+        window.deleteApt = (id) => {
+            db.appointments = db.appointments.filter(a => a.id !== id);
+            localStorage.setItem('hm_apt', JSON.stringify(db.appointments));
+            renderAll();
+        }
+
+        // Initialize
+        renderAll();
+
+    </script>
+</body>
+</html>
